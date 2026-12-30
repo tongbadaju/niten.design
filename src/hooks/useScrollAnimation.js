@@ -1,38 +1,34 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useScroll } from './useScroll';
+
+function prefersReducedMotion() {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 
 export function useScrollAnimation(sectionIndex) {
   const { currentSection } = useScroll();
-  const [hasAnimated, setHasAnimated] = useState(false);
   const isActive = currentSection === sectionIndex;
-  const wasActive = useRef(false);
-  
+  const [hasShown, setHasShown] = useState(
+    () => sectionIndex === 0 || prefersReducedMotion()
+  );
+
   useEffect(() => {
-    if (isActive && !wasActive.current) {
-      // Small delay to ensure smooth animation after slide
-      const timer = setTimeout(() => {
-        setHasAnimated(true);
-      }, 100);
-      wasActive.current = true;
-      return () => clearTimeout(timer);
-    }
-  }, [isActive]);
-  
-  // Reset animation state when scrolling away and back
-  useEffect(() => {
-    if (!isActive) {
-      wasActive.current = false;
-      // Optional: reset animation when section is far away
-      if (Math.abs(currentSection - sectionIndex) > 1) {
-        setHasAnimated(false);
+    if (isActive && !hasShown) {
+      if (prefersReducedMotion()) {
+        setHasShown(true);
+        return undefined;
       }
+      const frame = requestAnimationFrame(() => {
+        setHasShown(true);
+      });
+      return () => cancelAnimationFrame(frame);
     }
-  }, [isActive, currentSection, sectionIndex]);
-  
+    return undefined;
+  }, [isActive, hasShown]);
+
   return {
     isActive,
-    hasAnimated,
-    // Show content = either actively viewing OR has been viewed (keeps content visible during exit)
-    shouldShow: hasAnimated || isActive
+    shouldShow: hasShown || isActive,
   };
 }

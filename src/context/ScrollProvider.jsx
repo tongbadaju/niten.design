@@ -1,21 +1,36 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { ScrollContext } from './ScrollContext';
+
+const TOTAL_SECTIONS = 5;
+const TRANSITION_LOCK_MS = 680;
 
 export function ScrollProvider({ children }) {
   const [currentSection, setCurrentSection] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
-  const totalSections = 5;
+  const timerRef = useRef(null);
 
-  const goToSection = useCallback((index) => {
-    if (isAnimating || index < 0 || index >= totalSections) return;
-    
-    setIsAnimating(true);
-    setCurrentSection(index);
-    
-    setTimeout(() => {
-      setIsAnimating(false);
-    }, 800);
-  }, [isAnimating, totalSections]);
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const goToSection = useCallback(
+    (index) => {
+      if (isAnimating || index < 0 || index >= TOTAL_SECTIONS) {
+        return;
+      }
+
+      setIsAnimating(true);
+      setCurrentSection(index);
+
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => {
+        setIsAnimating(false);
+      }, TRANSITION_LOCK_MS);
+    },
+    [isAnimating]
+  );
 
   const nextSection = useCallback(() => {
     goToSection(currentSection + 1);
@@ -29,14 +44,12 @@ export function ScrollProvider({ children }) {
     currentSection,
     setCurrentSection: goToSection,
     isAnimating,
-    totalSections,
+    totalSections: TOTAL_SECTIONS,
     nextSection,
-    prevSection
+    prevSection,
   };
 
   return (
-    <ScrollContext.Provider value={value}>
-      {children}
-    </ScrollContext.Provider>
+    <ScrollContext.Provider value={value}>{children}</ScrollContext.Provider>
   );
 }

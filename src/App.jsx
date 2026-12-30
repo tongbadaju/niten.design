@@ -1,3 +1,4 @@
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { ScrollProvider } from './context/ScrollProvider';
 import { useFullPageScroll } from './hooks/useFullPageScroll';
 import { Navigation } from './components/Navigation';
@@ -8,49 +9,42 @@ import { About } from './components/sections/About';
 import { Services } from './components/sections/Services';
 import { Portfolio } from './components/sections/Portfolio';
 import { Contact } from './components/sections/Contact';
+import { ArchivePage } from './pages/ArchivePage';
 
-function AppContent() {
+function HomeView() {
   useFullPageScroll();
 
   return (
-    <div 
-      className="fixed inset-0 w-full h-full overflow-hidden bg-dark-900"
-      style={{ touchAction: 'none' }}
+    <div
+      className="fixed inset-0 w-full h-full overflow-hidden bg-paper text-ink"
+      style={{ touchAction: 'pan-y' }}
     >
-      {/* Navigation */}
-      <Navigation />
+      <div aria-hidden="true" className="paper-grain" />
 
-      {/* Scroll Indicator */}
+      <Navigation />
       <ScrollIndicator />
 
-      {/* Sections Container */}
       <main className="relative w-full h-full">
-        <SectionWrapper index={0}>
+        <SectionWrapper index={0} id="hero" surfaceClass="bg-paper text-ink">
           <Hero />
         </SectionWrapper>
 
-        <SectionWrapper index={1}>
+        <SectionWrapper index={1} id="about" surfaceClass="bg-charcoal text-bone">
           <About />
         </SectionWrapper>
 
-        <SectionWrapper index={2}>
+        <SectionWrapper index={2} id="services" surfaceClass="bg-paper text-ink">
           <Services />
         </SectionWrapper>
 
-        <SectionWrapper index={3}>
+        <SectionWrapper index={3} id="portfolio" surfaceClass="bg-gallery-dark text-bone">
           <Portfolio />
         </SectionWrapper>
 
-        <SectionWrapper index={4}>
+        <SectionWrapper index={4} id="contact" surfaceClass="bg-vermilion text-bone">
           <Contact />
         </SectionWrapper>
       </main>
-
-      {/* Global decorative elements */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute top-0 left-0 w-64 h-64 bg-blue-500/5 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
-        <div className="absolute bottom-0 right-0 w-96 h-96 bg-purple-500/5 rounded-full blur-3xl translate-x-1/2 translate-y-1/2" />
-      </div>
     </div>
   );
 }
@@ -58,7 +52,11 @@ function AppContent() {
 function App() {
   return (
     <ScrollProvider>
-      <AppContent />
+      <Routes>
+        <Route path="/" element={<HomeView />} />
+        <Route path="/archive" element={<ArchivePage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </ScrollProvider>
   );
 }

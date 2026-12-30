@@ -1,115 +1,233 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useScroll } from '../hooks/useScroll';
-import { navItems } from '../data/portfolioData';
+import { navItems, personalInfo } from '../data/portfolioData';
+
+// 0: Ivory, 1: Ink, 2: Ivory, 3: Dark Gallery, 4: Vermilion Poster
+const DARK_SPREADS = new Set([1, 3, 4]);
+const SPREAD_THEME_COLORS = ['#F7F3EB', '#10100F', '#F7F3EB', '#151513', '#C8321A'];
+const SPREAD_BG_CLASSES = [
+  'bg-paper/92',
+  'bg-charcoal/92',
+  'bg-paper/92',
+  'bg-gallery-dark/92',
+  'bg-vermilion/92',
+];
 
 export function Navigation() {
-  const { currentSection, setCurrentSection } = useScroll();
+  const { currentSection, totalSections, setCurrentSection } = useScroll();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const isDark = DARK_SPREADS.has(currentSection);
+  const isVermilion = currentSection === 4;
+
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta && SPREAD_THEME_COLORS[currentSection]) {
+      meta.setAttribute('content', SPREAD_THEME_COLORS[currentSection]);
+    }
+  }, [currentSection]);
+
+  useEffect(() => {
+    if (!isMenuOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setIsMenuOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isMenuOpen]);
+
+  const handleNavigate = (sectionId) => {
+    setCurrentSection(sectionId);
+    setIsMenuOpen(false);
+  };
+
+  const inkClass = isDark ? 'text-bone' : 'text-ink';
+  const mutedClass = isDark
+    ? 'text-bone/60 hover:text-bone'
+    : 'text-ink/55 hover:text-ink';
+  const borderClass = isVermilion
+    ? 'border-vermilion-rule'
+    : isDark
+    ? 'border-bone-rule'
+    : 'border-ink-rule';
+  const activeRuleClass = isVermilion ? 'bg-bone' : 'bg-vermilion';
+  const drawerBg = isVermilion
+    ? 'bg-vermilion text-bone'
+    : isDark
+    ? 'bg-charcoal text-bone'
+    : 'bg-paper text-ink';
+  const progress = (currentSection + 1) / totalSections;
 
   return (
     <>
-      {/* Desktop Navigation */}
-      <nav className="fixed top-0 left-0 right-0 z-50 px-8 py-6 hidden lg:block">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          {/* Logo */}
-          <a 
-            href="#" 
-            onClick={(e) => { e.preventDefault(); setCurrentSection(0); }}
-            className="text-2xl font-bold text-gradient"
+      <header
+        className={`fixed top-0 left-0 right-0 transition-press border-b ${borderClass} ${SPREAD_BG_CLASSES[currentSection]} backdrop-blur-md`}
+        style={{ zIndex: 'var(--z-nav)' }}
+      >
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between">
+          {/* Wordmark */}
+          <button
+            type="button"
+            onClick={() => handleNavigate(0)}
+            className={`font-display text-[17px] font-bold tracking-[-0.03em] cursor-pointer h-full inline-flex items-center transition-fast ${inkClass}`}
           >
-            niten.design
-          </a>
-
-          {/* Nav Links */}
-          <div className="flex items-center gap-8">
-            {navItems.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => setCurrentSection(item.id)}
-                className={`nav-link text-sm font-medium uppercase tracking-wider
-                  ${currentSection === item.id ? 'text-blue-400 active' : 'text-gray-400 hover:text-white'}
-                `}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-
-          {/* CTA Button */}
-          <button 
-            onClick={() => setCurrentSection(4)}
-            className="btn-primary px-6 py-2 rounded-full text-sm font-semibold text-white"
-          >
-            Let's Talk
+            niten
+            <span
+              className={`font-serif-editorial italic font-normal px-[1px] ${
+                isVermilion ? 'text-bone' : 'text-vermilion'
+              }`}
+            >
+              .
+            </span>
+            design
           </button>
-        </div>
-      </nav>
 
-      {/* Mobile Navigation */}
-      <nav className="fixed top-0 left-0 right-0 z-50 px-4 py-4 lg:hidden">
-        <div className="flex items-center justify-between">
-          <a 
-            href="#" 
-            onClick={(e) => { e.preventDefault(); setCurrentSection(0); }}
-            className="text-xl font-bold text-gradient"
+          {/* Desktop Links — flush active hairline tab along bottom border */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden md:flex items-center h-full gap-8 lg:gap-10"
           >
-            niten.design
-          </a>
+            {navItems.slice(1, 4).map((item) => {
+              const isActive = currentSection === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleNavigate(item.id)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`relative h-full inline-flex items-center text-[13px] tracking-[0.01em] cursor-pointer transition-fast ${
+                    isActive ? `${inkClass} font-medium` : mutedClass
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  <span
+                    aria-hidden="true"
+                    className={`absolute left-0 right-0 bottom-0 h-[2px] origin-left transition-fast ${activeRuleClass} ${
+                      isActive ? 'scale-x-100' : 'scale-x-0'
+                    }`}
+                  />
+                </button>
+              );
+            })}
 
-          {/* Hamburger / Close Button */}
-          <button 
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="w-10 h-10 glass rounded-lg flex items-center justify-center relative"
+            <Link
+              to="/archive"
+              className={`relative h-full inline-flex items-center gap-1 text-[13px] tracking-[0.01em] transition-fast ${mutedClass}`}
+            >
+              <span>Archive</span>
+              <span className="text-[11px] opacity-60" aria-hidden="true">↗</span>
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => handleNavigate(4)}
+              aria-current={currentSection === 4 ? 'page' : undefined}
+              className={`relative h-full inline-flex items-center text-[13px] tracking-[0.01em] font-medium cursor-pointer transition-fast ${inkClass} ${
+                currentSection === 4 ? '' : 'hover:opacity-70'
+              }`}
+            >
+              <span>Contact</span>
+              <span
+                aria-hidden="true"
+                className={`absolute left-0 right-0 bottom-0 h-[2px] origin-left transition-fast ${activeRuleClass} ${
+                  currentSection === 4 ? 'scale-x-100' : 'scale-x-0'
+                }`}
+              />
+            </button>
+          </nav>
+
+          {/* Mobile Menu Icon Button */}
+          <button
+            type="button"
+            onClick={() => setIsMenuOpen((prev) => !prev)}
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile-navigation"
             aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+            className={`md:hidden w-11 h-11 -mr-2.5 flex items-center justify-center cursor-pointer transition-fast ${inkClass}`}
           >
-            {/* Top line */}
-            <span 
-              className={`absolute w-5 h-0.5 bg-white transition-all duration-300 ease-in-out
-                ${isMenuOpen 
-                  ? 'rotate-45 top-1/2 -translate-y-1/2' 
-                  : 'rotate-0 top-[13px]'
-                }
-              `}
-            />
-            {/* Middle line */}
-            <span 
-              className={`absolute w-5 h-0.5 bg-white top-1/2 -translate-y-1/2 transition-all duration-300 ease-in-out
-                ${isMenuOpen ? 'opacity-0 scale-0' : 'opacity-100 scale-100'}
-              `}
-            />
-            {/* Bottom line */}
-            <span 
-              className={`absolute w-5 h-0.5 bg-white transition-all duration-300 ease-in-out
-                ${isMenuOpen 
-                  ? '-rotate-45 top-1/2 -translate-y-1/2' 
-                  : 'rotate-0 bottom-[13px]'
-                }
-              `}
-            />
+            <span aria-hidden="true" className="relative w-5 h-3.5 flex flex-col justify-between">
+              <span
+                className={`block w-full h-[1.5px] bg-current transition-fast origin-center ${
+                  isMenuOpen ? 'translate-y-[6px] rotate-45' : ''
+                }`}
+              />
+              <span
+                className={`block w-full h-[1.5px] bg-current transition-fast origin-center ${
+                  isMenuOpen ? '-translate-y-[6.5px] -rotate-45' : ''
+                }`}
+              />
+            </span>
           </button>
         </div>
 
-        {/* Mobile Menu */}
-        <div className={`
-          absolute top-full left-4 right-4 mt-2 glass-strong rounded-2xl overflow-hidden
-          transition-all duration-300
-          ${isMenuOpen ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4 pointer-events-none'}
-        `}>
-          <div className="p-4 space-y-2">
-            {navItems.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => { setCurrentSection(item.id); setIsMenuOpen(false); }}
-                className={`w-full text-left text-sm px-4 py-2.5 rounded-xl transition-colors
-                  ${currentSection === item.id ? 'bg-blue-500/20 text-blue-400' : 'text-gray-300 hover:bg-white/5'}
-                `}
+        {/* Hairline Scroll Progress */}
+        <div
+          aria-hidden="true"
+          className={`absolute left-0 right-0 bottom-0 h-[1px] origin-left will-change-transform opacity-40 ${activeRuleClass}`}
+          style={{
+            transform: `scaleX(${progress})`,
+            transition: 'transform var(--duration-section) var(--ease-sheet)',
+          }}
+        />
+      </header>
+
+      {/* Mobile Full-Screen Drawer (sibling of header to avoid backdrop-filter containing block) */}
+      {isMenuOpen && (
+        <nav
+          id="mobile-navigation"
+          aria-label="Mobile navigation"
+          className={`md:hidden fixed inset-x-0 top-16 bottom-0 ${drawerBg} flex flex-col justify-between px-6 py-8 overflow-y-auto reveal-in`}
+          style={{ zIndex: 'var(--z-nav)' }}
+        >
+          <ul
+            className={`divide-y ${
+              isDark
+                ? 'divide-white/15 border-b border-white/15'
+                : 'divide-black/10 border-b border-black/10'
+            }`}
+          >
+            {navItems.map((item) => {
+              const isActive = currentSection === item.id;
+              return (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    onClick={() => handleNavigate(item.id)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`w-full text-left py-4 flex items-center justify-between cursor-pointer transition-fast ${inkClass} ${
+                      isActive ? 'font-semibold' : 'opacity-70'
+                    }`}
+                  >
+                    <span className="font-display text-3xl tracking-tight">
+                      {item.label}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+
+            <li>
+              <Link
+                to="/archive"
+                onClick={() => setIsMenuOpen(false)}
+                className={`w-full py-4 flex items-center justify-between transition-fast ${inkClass} opacity-70 hover:opacity-100`}
               >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      </nav>
+                <span className="font-display text-3xl tracking-tight">
+                  Archive
+                </span>
+                <span className="text-lg" aria-hidden="true">↗</span>
+              </Link>
+            </li>
+          </ul>
+
+          <a
+            href={`mailto:${personalInfo.email}`}
+            className={`pt-6 text-sm ${inkClass} opacity-75 hover:opacity-100`}
+          >
+            {personalInfo.email}
+          </a>
+        </nav>
+      )}
     </>
   );
 }

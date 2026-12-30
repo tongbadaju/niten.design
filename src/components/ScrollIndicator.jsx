@@ -1,39 +1,45 @@
 import { useScroll } from '../hooks/useScroll';
+import { navItems } from '../data/portfolioData';
+
+const DARK_SPREADS = new Set([1, 3, 4]);
 
 export function ScrollIndicator() {
   const { currentSection, totalSections, setCurrentSection } = useScroll();
+  const isDark = DARK_SPREADS.has(currentSection);
 
   return (
-    <>
-      {/* Side dots navigation - visible on all screens */}
-      <div className="fixed right-1.5 lg:right-6 top-1/2 -translate-y-1/2 z-50 flex flex-col gap-3 lg:gap-4">
-        {Array.from({ length: totalSections }).map((_, index) => (
+    <nav
+      aria-label="Spread index"
+      className="fixed right-2 lg:right-5 top-1/2 -translate-y-1/2 hidden sm:flex flex-col items-center gap-1.5"
+      style={{ zIndex: 'var(--z-indicator)' }}
+    >
+      {Array.from({ length: totalSections }).map((_, index) => {
+        const isActive = currentSection === index;
+        const label = navItems[index]?.label || `Spread ${index + 1}`;
+        return (
           <button
             key={index}
+            type="button"
             onClick={() => setCurrentSection(index)}
-            className={`w-2 h-2 lg:w-3 lg:h-3 rounded-full transition-all duration-300
-              ${currentSection === index 
-                ? 'bg-blue-500 scale-125 shadow-lg shadow-blue-500/50' 
-                : 'bg-gray-600 hover:bg-gray-400'
-              }
-            `}
-            aria-label={`Go to section ${index + 1}`}
-          />
-        ))}
-      </div>
-
-      {/* Scroll/Swipe down indicator */}
-      {currentSection < totalSections - 1 && (
-        <div className="fixed bottom-6 lg:bottom-8 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 opacity-60 hover:opacity-100 transition-opacity">
-          <span className="text-[10px] lg:text-xs uppercase tracking-widest text-gray-400">
-            <span className="hidden sm:inline">Scroll</span>
-            <span className="sm:hidden">Swipe</span>
-          </span>
-          <div className="w-5 h-8 lg:w-6 lg:h-10 border-2 border-gray-500 rounded-full flex justify-center">
-            <div className="w-1 h-2 lg:w-1.5 lg:h-3 bg-blue-500 rounded-full mt-1.5 lg:mt-2 animate-bounce" />
-          </div>
-        </div>
-      )}
-    </>
+            aria-label={`Go to ${label}`}
+            aria-current={isActive ? 'true' : undefined}
+            title={label}
+            className="w-6 h-6 flex items-center justify-center group cursor-pointer"
+          >
+            <span
+              className={`block transition-fast ${
+                isActive
+                  ? isDark
+                    ? 'w-5 h-[2px] bg-bone'
+                    : 'w-5 h-[2px] bg-ink'
+                  : isDark
+                  ? 'w-2 h-[1px] bg-bone/35 group-hover:bg-bone/85'
+                  : 'w-2 h-[1px] bg-ink/30 group-hover:bg-ink/80'
+              }`}
+            />
+          </button>
+        );
+      })}
+    </nav>
   );
 }

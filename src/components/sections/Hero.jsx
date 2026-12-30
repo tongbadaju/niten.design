@@ -1,84 +1,124 @@
 import { useScrollAnimation } from '../../hooks/useScrollAnimation';
 import { useScroll } from '../../hooks/useScroll';
-import { personalInfo } from '../../data/portfolioData';
+import { personalInfo, projects } from '../../data/portfolioData';
+import { MediaFrame } from '../ui/MediaFrame';
+
+const TICKER_ITEMS = [
+  'BRAND IDENTITY',
+  'LOGO DESIGN',
+  'VISUAL SYSTEMS',
+  'PACKAGING',
+  'ART DIRECTION',
+  'EDITORIAL DESIGN',
+];
 
 export function Hero() {
   const { setCurrentSection } = useScroll();
   const { shouldShow } = useScrollAnimation(0);
+  const repeatedTicker = [...TICKER_ITEMS, ...TICKER_ITEMS];
 
   return (
-    <div className="relative mt-20">
-      {/* Background - Fixed */}
-      <div className="fixed inset-0 bg-gradient-radial pointer-events-none" />
-      
-      {/* Floating orbs - Fixed */}
-      <div className="fixed top-1/4 left-1/4 w-64 md:w-96 h-64 md:h-96 bg-blue-500/10 rounded-full blur-3xl animate-float pointer-events-none" />
-      <div className="fixed bottom-1/4 right-1/4 w-48 md:w-80 h-48 md:h-80 bg-blue-600/10 rounded-full blur-3xl animate-float-delayed pointer-events-none" />
-      <div className="fixed top-1/2 right-1/3 w-40 md:w-64 h-40 md:h-64 bg-purple-500/10 rounded-full blur-3xl animate-pulse-slow pointer-events-none" />
-      
-      {/* Grid pattern - Fixed */}
-      <div 
-        className="fixed inset-0 opacity-20 pointer-events-none"
-        style={{
-          backgroundImage: `
-            linear-gradient(rgba(59, 130, 246, 0.1) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(59, 130, 246, 0.1) 1px, transparent 1px)
-          `,
-          backgroundSize: '50px 50px'
-        }}
-      />
-
-      {/* Scrollable Content */}
-      <div className="relative z-10 min-h-full flex items-center justify-center px-4 md:px-6 py-24 md:py-32">
-        <div className="w-full max-w-6xl mx-auto text-center">
-          {/* Greeting badge */}
-          <div 
-            className={`inline-flex items-center gap-2 glass px-3 md:px-4 py-2 rounded-full mb-6 md:mb-8 transition-all duration-700
-              ${shouldShow ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}
-            `}
-          >
-            <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-            <span className="text-xs md:text-sm text-gray-300">Available for freelance work</span>
+    <div className="min-h-full flex flex-col justify-between pt-16">
+      {/* Main Cover Content */}
+      <div className="flex-1 flex flex-col justify-between px-5 sm:px-8 lg:px-12 pt-8 pb-8 lg:pt-10 lg:pb-8 max-w-[1440px] w-full mx-auto">
+        {/* Bold Display Header */}
+        <div className="py-6 lg:py-8 grid lg:grid-cols-12 gap-6 lg:gap-10 items-end">
+          <div className="lg:col-span-8">
+            <h1
+              className={`text-ink leading-[0.86] tracking-[-0.045em] transition-press ${
+                shouldShow ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+              }`}
+              style={{
+                fontSize: 'clamp(3.6rem, 11.5vw, 9.5rem)',
+                transitionDelay: '60ms',
+              }}
+            >
+              <span className="font-display font-bold uppercase">Niten </span>
+              <span className="font-serif-editorial italic font-normal text-vermilion">
+                Rai
+              </span>
+            </h1>
           </div>
 
-          {/* Main heading */}
-          <h1 
-            className={`text-5xl md:text-7xl lg:text-8xl font-bold mb-4 md:mb-5 leading-tight transition-all duration-700
-              ${shouldShow ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}
-            `}
-            style={{ transitionDelay: '100ms' }}
+          <div
+            className={`lg:col-span-4 space-y-5 lg:pb-2 transition-press ${
+              shouldShow ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
+            }`}
+            style={{ transitionDelay: '120ms' }}
           >
-            <span className="text-white">I'm </span>
-            <span className="text-gradient">{personalInfo.name}</span>
-          </h1>
-
-          {/* Tagline */}
-          <p 
-            className={`text-base md:text-lg lg:text-xl text-gray-500 mb-8 md:mb-12 max-w-2xl mx-auto px-4 transition-all duration-700
-              ${shouldShow ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}
-            `}
-            style={{ transitionDelay: '300ms' }}
-          >
-            {personalInfo.tagline}
-          </p>
-
-          {/* CTA Buttons */}
-          <div 
-            className={`flex flex-col sm:flex-row flex-wrap justify-center gap-3 md:gap-4 mb-10 md:mb-16 px-4 transition-all duration-700
-              ${shouldShow ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}
-            `}
-            style={{ transitionDelay: '400ms' }}
-          >
-            <button onClick={() => setCurrentSection(3)} className="btn-primary justify-center px-6 md:px-8 py-2 md:py-2.5 rounded-full text-sm md:text-base font-medium text-white inline-flex items-center gap-2">
-              View My Work
-              <svg className="w-4 h-4 md:w-5 md:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-              </svg>
-            </button>
-            <button onClick={() => setCurrentSection(4)} className="glass border border-blue-500/30 text-white hover:bg-blue-500/20 px-6 md:px-8 py-2 md:py-2.5 rounded-full text-sm md:text-base font-medium">
-              Get in Touch
-            </button>
+            <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
+              {personalInfo.tagline}. Building bold brand identities, marks, and
+              visual worlds with lasting clarity.
+            </p>
+            <div className="flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={() => setCurrentSection(3)}
+                className="min-h-[44px] px-6 bg-ink text-bone font-meta text-xs uppercase tracking-[0.14em] hover:bg-vermilion transition-fast cursor-pointer"
+              >
+                Explore Works →
+              </button>
+              <button
+                type="button"
+                onClick={() => setCurrentSection(4)}
+                className="min-h-[44px] px-2 text-xs font-meta uppercase tracking-[0.14em] text-ink border-b-2 border-ink hover:text-vermilion hover:border-vermilion transition-fast cursor-pointer"
+              >
+                Book a Project
+              </button>
+            </div>
           </div>
+        </div>
+
+        {/* Immediate 3-Plate Visual Triptych Showcase */}
+        <div
+          className={`grid grid-cols-3 gap-3 sm:gap-5 lg:gap-6 pt-2 transition-press ${
+            shouldShow ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+          }`}
+          style={{ transitionDelay: '180ms' }}
+        >
+          {projects.map((project) => (
+            <button
+              key={project.id}
+              type="button"
+              onClick={() => setCurrentSection(3)}
+              className="group block w-full text-left cursor-pointer"
+              aria-label={`View ${project.title} case study`}
+            >
+              <MediaFrame
+                src={project.thumbnail}
+                alt={project.thumbnailAlt}
+                aspectClass="aspect-[4/3] lg:aspect-[16/10]"
+                imgClassName="group-hover:scale-[1.05]"
+                loading="eager"
+              />
+              <div className="pt-2.5 flex items-baseline justify-between gap-2">
+                <span className="font-display text-xs sm:text-sm font-semibold text-ink group-hover:text-vermilion transition-fast truncate">
+                  {project.title}
+                </span>
+                <span className="hidden sm:inline font-meta text-[10px] uppercase tracking-[0.12em] text-ink-muted shrink-0">
+                  {project.type}
+                </span>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Full-Bleed Graphic Marquee Ticker */}
+      <div
+        aria-hidden="true"
+        className="marquee-wrap w-full overflow-hidden bg-ink text-bone py-3.5 border-t border-ink"
+      >
+        <div className="marquee-track items-center gap-10">
+          {repeatedTicker.map((label, idx) => (
+            <span
+              key={idx}
+              className="font-display text-xs sm:text-sm font-medium uppercase tracking-[0.18em] whitespace-nowrap flex items-center gap-10"
+            >
+              <span>{label}</span>
+              <span className="text-vermilion text-base leading-none">■</span>
+            </span>
+          ))}
         </div>
       </div>
     </div>
