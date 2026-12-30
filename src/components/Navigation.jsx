@@ -69,11 +69,11 @@ export function Navigation() {
           <button
             type="button"
             onClick={() => handleNavigate(0)}
-            className={`font-display text-[17px] font-bold tracking-[-0.03em] cursor-pointer h-full inline-flex items-center transition-fast ${inkClass}`}
+            className={`font-display text-[24px] font-bold tracking-[-0.03em] cursor-pointer h-full inline-flex items-center transition-fast ${inkClass}`}
           >
             niten
             <span
-              className={`font-serif-editorial italic font-normal px-[1px] ${
+              className={`font-serif-editorial italic !text-[30px] leading-none font-normal ${
                 isVermilion ? 'text-bone' : 'text-vermilion'
               }`}
             >
@@ -81,7 +81,6 @@ export function Navigation() {
             </span>
             design
           </button>
-
           {/* Desktop Links — flush active hairline tab along bottom border */}
           <nav
             aria-label="Primary navigation"
